@@ -10,6 +10,7 @@ app.use(cors());
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use(express.static('public'));  // 👈 Agrega esta línea
 
 const port = 3000;
 
@@ -19,9 +20,9 @@ const productosRoutes = require('./routes/productos');
 // Usar rutas
 app.use('/api', productosRoutes);
 
-// Ruta de prueba
+// Ruta de prueba (opcional, ya que index.html se servirá automáticamente)
 app.get('/', (req, res) => {
-    res.send('API de Inventario funcionando correctamente');
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 app.listen(port, () => {
