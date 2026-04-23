@@ -1,3 +1,12 @@
+// Verificar autenticación
+if (sessionStorage.getItem('isLoggedIn') !== 'true') {
+    window.location.href = 'login.html';
+}
+
+// Mostrar información del usuario
+document.getElementById('userName').textContent = sessionStorage.getItem('userName');
+document.getElementById('userRole').textContent = sessionStorage.getItem('userRole');
+
 const API_URL = 'http://localhost:3000/api';
 
 // Elementos del DOM
@@ -8,34 +17,35 @@ const submitBtn = document.getElementById('submitBtn');
 const cancelBtn = document.getElementById('cancelBtn');
 const productIdInput = document.getElementById('productId');
 
-// Estado de edición
 let isEditing = false;
 
-// Cargar productos al iniciar
+// Función de logout
+function logout() {
+    sessionStorage.clear();
+    window.location.href = 'login.html';
+}
+
+// Cargar productos
 document.addEventListener('DOMContentLoaded', () => {
     loadProducts();
     productForm.addEventListener('submit', handleSubmit);
     cancelBtn.addEventListener('click', cancelEdit);
 });
 
-// Cargar todos los productos
+// El resto de las funciones (loadProducts, displayProducts, etc.) 
+// son las mismas que ya tenías en tu app.js original
 async function loadProducts() {
     try {
         productsList.innerHTML = '<div class="loading">Cargando productos...</div>';
-        
         const response = await fetch(`${API_URL}/productos`);
         const products = await response.json();
-        
         if (!response.ok) throw new Error('Error al cargar productos');
-        
         displayProducts(products);
     } catch (error) {
         productsList.innerHTML = `<div class="error">Error: ${error.message}</div>`;
-        console.error('Error:', error);
     }
 }
 
-// Mostrar productos en grid
 function displayProducts(products) {
     if (products.length === 0) {
         productsList.innerHTML = '<div class="error">No hay productos registrados</div>';
@@ -44,7 +54,11 @@ function displayProducts(products) {
     
     productsList.innerHTML = products.map(product => `
         <div class="product-card">
-            ${product.imagen ? `<img src="${product.imagen}" alt="${product.nombre}">` : '<div style="height:200px; background:#f0f0f0; display:flex; align-items:center; justify-content:center;">📷 Sin imagen</div>'}
+            <img 
+                src="${product.imagen || 'https://placehold.co/600x400?text=Sin+Imagen'}" 
+                alt="${escapeHtml(product.nombre)}"
+                onerror="this.src='https://placehold.co/600x400?text=Imagen+no+disponible'"
+            >
             <h3>${escapeHtml(product.nombre)}</h3>
             <div class="price">$${parseFloat(product.precio).toFixed(2)}</div>
             <div class="stock ${product.stock < 5 ? 'low' : ''}">📦 Stock: ${product.stock} unidades</div>
@@ -56,7 +70,6 @@ function displayProducts(products) {
     `).join('');
 }
 
-// Guardar (crear o actualizar)
 async function handleSubmit(e) {
     e.preventDefault();
     
@@ -71,28 +84,20 @@ async function handleSubmit(e) {
         let response;
         
         if (isEditing) {
-            // Actualizar producto
             const id = productIdInput.value;
             response = await fetch(`${API_URL}/productos/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(productData)
             });
-            
-            if (response.ok) {
-                alert('Producto actualizado exitosamente');
-            }
+            if (response.ok) alert('Producto actualizado exitosamente');
         } else {
-            // Crear producto
             response = await fetch(`${API_URL}/productos`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(productData)
             });
-            
-            if (response.ok) {
-                alert('Producto creado exitosamente');
-            }
+            if (response.ok) alert('Producto creado exitosamente');
         }
         
         if (response.ok) {
@@ -108,7 +113,6 @@ async function handleSubmit(e) {
     }
 }
 
-// Editar producto
 async function editProduct(id) {
     try {
         const response = await fetch(`${API_URL}/productos/${id}`);
@@ -125,15 +129,12 @@ async function editProduct(id) {
         cancelBtn.style.display = 'inline-block';
         isEditing = true;
         
-        // Scroll al formulario
         document.querySelector('.form-container').scrollIntoView({ behavior: 'smooth' });
     } catch (error) {
-        console.error('Error:', error);
         alert('Error al cargar el producto para editar');
     }
 }
 
-// Eliminar producto
 async function deleteProduct(id) {
     if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
         try {
@@ -149,18 +150,15 @@ async function deleteProduct(id) {
                 alert('Error: ' + error.error);
             }
         } catch (error) {
-            console.error('Error:', error);
             alert('Error al eliminar el producto');
         }
     }
 }
 
-// Cancelar edición
 function cancelEdit() {
     resetForm();
 }
 
-// Resetear formulario
 function resetForm() {
     productForm.reset();
     productIdInput.value = '';
@@ -170,7 +168,6 @@ function resetForm() {
     isEditing = false;
 }
 
-// Prevenir XSS
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
