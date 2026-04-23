@@ -14,12 +14,15 @@
             margin-bottom: 30px;
             padding-bottom: 20px;
             border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+            gap: 15px;
         }
         
         .user-info {
             display: flex;
             align-items: center;
             gap: 15px;
+            flex-wrap: wrap;
         }
         
         .user-name {
@@ -35,6 +38,7 @@
             border-radius: 5px;
             cursor: pointer;
             font-size: 14px;
+            transition: background 0.3s;
         }
         
         .logout-btn:hover {
@@ -44,9 +48,26 @@
         .role-badge {
             background: #28a745;
             color: white;
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: 4px 12px;
+            border-radius: 20px;
             font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .role-badge.admin {
+            background: #dc3545;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
         }
     </style>
 </head>
@@ -67,23 +88,24 @@
             <form id="productForm">
                 <input type="hidden" id="productId">
                 <div class="form-group">
-                    <label>Nombre del producto:</label>
-                    <input type="text" id="nombre" required>
+                    <label>📝 Nombre del producto:</label>
+                    <input type="text" id="nombre" required placeholder="Ej: Laptop HP Pavilion">
                 </div>
                 <div class="form-group">
-                    <label>Precio:</label>
-                    <input type="number" id="precio" step="0.01" required>
+                    <label>💰 Precio (S/.):</label>
+                    <input type="number" id="precio" step="0.01" required placeholder="0.00">
                 </div>
                 <div class="form-group">
-                    <label>Stock:</label>
-                    <input type="number" id="stock" required>
+                    <label>📦 Stock:</label>
+                    <input type="number" id="stock" required placeholder="0">
                 </div>
                 <div class="form-group">
-                    <label>URL de imagen (opcional):</label>
+                    <label>🖼️ URL de imagen (opcional):</label>
                     <input type="text" id="imagen" placeholder="https://ejemplo.com/imagen.jpg">
+                    <small style="color: #666;">Pega una URL directa de imagen (termina en .jpg, .png, etc.)</small>
                 </div>
-                <button type="submit" id="submitBtn">Guardar Producto</button>
-                <button type="button" id="cancelBtn" class="cancel-btn" style="display:none">Cancelar</button>
+                <button type="submit" id="submitBtn">💾 Guardar Producto</button>
+                <button type="button" id="cancelBtn" class="cancel-btn" style="display:none">❌ Cancelar</button>
             </form>
         </div>
 

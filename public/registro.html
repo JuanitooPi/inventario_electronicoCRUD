@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - Inventario de Electrónicos</title>
+    <link rel="stylesheet" href="css/login.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>📝 Crear Cuenta</h1>
+                <p>Regístrate para comenzar</p>
+            </div>
+            
+            <form id="registroForm">
+                <div class="form-group">
+                    <label>👤 Nombre completo:</label>
+                    <input type="text" id="nombre" placeholder="Juan Pérez" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>📧 Correo electrónico:</label>
+                    <input type="email" id="email" placeholder="usuario@ejemplo.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>🔒 Contraseña:</label>
+                    <input type="password" id="password" placeholder="Mínimo 6 caracteres" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>🔒 Confirmar contraseña:</label>
+                    <input type="password" id="confirmPassword" placeholder="Repite tu contraseña" required>
+                </div>
+                
+                <button type="submit" id="registroBtn">Registrarse</button>
+                
+                <div class="info-box">
+                    <p>¿Ya tienes cuenta? <a href="/" style="color:#667eea;">Inicia sesión aquí</a></p>
+                </div>
+            </form>
+            
+            <div id="errorMessage" class="error-message" style="display:none;"></div>
+            <div id="successMessage" class="success-message" style="display:none;"></div>
+        </div>
+    </div>
+    
+    <script src="js/registro.js"></script>
+</body>
+</html>
