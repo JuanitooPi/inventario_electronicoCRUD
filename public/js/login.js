@@ -1,56 +1,55 @@
-// Credenciales predefinidas (sin BD)
-const USERS = [
-    {
-        id: 1,
-        username: 'admin@tienda.com',
-        password: 'admin123',
-        role: 'admin',
-        name: 'Administrador'
-    },
-    {
-        id: 2,
-        username: 'usuario@tienda.com',
-        password: 'usuario123',
-        role: 'user',
-        name: 'Usuario Regular'
-    }
-];
+const API_URL = 'http://localhost:3000/api';
 
 // Verificar si ya está logueado
-if (sessionStorage.getItem('isLoggedIn') === 'true') {
+const token = localStorage.getItem('token');
+if (token) {
     window.location.href = 'dashboard.html';
 }
 
-document.getElementById('loginForm').addEventListener('submit', function(e) {
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     
-    const username = document.getElementById('username').value;
+    const email = document.getElementById('username').value;
     const password = document.getElementById('password').value;
     const errorDiv = document.getElementById('errorMessage');
+    const loginBtn = document.getElementById('loginBtn');
     
-    // Buscar usuario
-    const user = USERS.find(u => u.username === username && u.password === password);
+    // Deshabilitar botón
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Iniciando sesión...';
     
-    if (user) {
-        // Guardar sesión
-        sessionStorage.setItem('isLoggedIn', 'true');
-        sessionStorage.setItem('userName', user.name);
-        sessionStorage.setItem('userRole', user.role);
-        sessionStorage.setItem('userEmail', user.username);
+    try {
+        const response = await fetch(`${API_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password })
+        });
         
-        // Redirigir al dashboard
-        window.location.href = 'dashboard.html';
-    } else {
-        // Mostrar error
-        errorDiv.textContent = '❌ Usuario o contraseña incorrectos';
+        const data = await response.json();
+        
+        if (response.ok) {
+            // Guardar token y datos del usuario
+            localStorage.setItem('token', data.token);
+            localStorage.setItem('userName', data.usuario.nombre);
+            localStorage.setItem('userRole', data.usuario.rol);
+            localStorage.setItem('userEmail', data.usuario.email);
+            
+            // Redirigir al dashboard
+            window.location.href = 'dashboard.html';
+        } else {
+            errorDiv.textContent = `❌ ${data.error}`;
+            errorDiv.style.display = 'block';
+            document.getElementById('password').value = '';
+            
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 3000);
+        }
+    } catch (error) {
+        errorDiv.textContent = '❌ Error de conexión con el servidor';
         errorDiv.style.display = 'block';
-        
-        // Limpiar campos
-        document.getElementById('password').value = '';
-        
-        // Ocultar error después de 3 segundos
-        setTimeout(() => {
-            errorDiv.style.display = 'none';
-        }, 3000);
+    } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Iniciar Sesión';
     }
 });
